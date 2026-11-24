@@ -135,10 +135,10 @@ rec {
         "font-hack-nerd-font"
         "localsend"
         "antigravity"
-        "antigravity-cli"
         "stremio"
         "wifiman" # Unifi tool, use for Teleport Wireguard VPN.
         "token-monitor" # Monitor AI Agent token usage
+        "zen" # Zen web browser
       ];
       # brew install ${name}
       brews = [

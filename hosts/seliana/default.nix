@@ -103,17 +103,6 @@ rec {
         layout = "us";
         variant = "dvorak";
       };
-      services.getty.autologinUser = username;
-      services.kmscon = {
-        enable = false;
-        useXkbConfig = true;
-        extraOptions = "--term xterm-256color";
-        config = {
-          hwaccel = true;
-          font-name = "FiraCode Nerd Font Mono";
-          font-size = 30;
-        };
-      };
       fonts.packages = [
         pkgs.noto-fonts
         pkgs.noto-fonts-color-emoji
@@ -177,13 +166,44 @@ rec {
           ];
         };
       };
+      services.greetd = {
+        enable = true;
+        # Automatically start Niri for the main user
+        settings.initial_session = {
+          command = "niri-session";
+          user = username;
+        };
+        # Fallback to tuigreet in case the initial session ends.
+        settings.default_session = {
+          command = "${pkgs.tuigreet}/bin/tuigreet --time --remember --cmd niri-session";
+          user = "greeter";
+        };
+      };
 
       networking = {
         hostId = "1fbbe0b5"; # Randomly generated during install
         hostName = hostname;
         useDHCP = lib.mkDefault true;
         networkmanager.enable = true;
-        firewall.enable = true;
+        firewall = {
+          enable = true;
+          checkReversePath = "loose";
+        };
+        wg-quick.interfaces.AsteraGate = {
+          configFile = "/etc/wireguard/AsteraGate.conf";
+          autostart = true; # set false if this machine also visits your apartment LAN
+        };
+      };
+      # Wait for DNS at boot since endpoint uses DDNS (gate.furahiya.nexus)
+      systemd.services.wg-quick-AsteraGate = {
+        after = [
+          "network-online.target"
+          "nss-lookup.target"
+        ];
+        wants = [
+          "network-online.target"
+          "nss-lookup.target"
+        ];
       };
 
       nix = {
@@ -209,17 +229,10 @@ rec {
         wl-clipboard
         fuzzel
         swaylock
+        wireguard-tools
       ];
       environment.sessionVariables = {
         NIXOS_OZONE_WL = "1"; # Relevant for Electron/Chromium apps
-      };
-
-      services.greetd = {
-        enable = true;
-        settings.default_session = {
-          command = "${pkgs.tuigreet}/bin/tuigreet --time --remember --cmd niri-session";
-          user = "greeter";
-        };
       };
 
       nixpkgs.pkgs = pkgs;
@@ -263,6 +276,7 @@ rec {
             "/var/lib/nixos"
             "/var/log"
             "/etc/NetworkManager/system-connections"
+            "/etc/wireguard"
             "/var/lib/bluetooth"
             "/home"
             "/etc/ssh"

@@ -230,6 +230,7 @@ rec {
         fuzzel
         swaylock
         wireguard-tools
+        stremio-linux-shell
       ];
       environment.sessionVariables = {
         NIXOS_OZONE_WL = "1"; # Relevant for Electron/Chromium apps

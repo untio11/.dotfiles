@@ -180,6 +180,33 @@ rec {
         };
       };
 
+      services.syncthing = {
+        enable = true;
+        # Makes sure the files managed by syncthing belong to my user account.
+        user = username;
+        group = "users";
+        dataDir = "${base-home-dir}/${username}/syncthing";
+        configDir = "${userConfigDir}/syncthing";
+        openDefaultPorts = true;
+        settings.gui.insecureSkipHostcheck = true; # For reverse proxy support.
+        # Allow stateful management of devices and shared folders without NixOS overwriting
+        # the config on rebuild.
+        overrideDevices = false;
+        overrideFolders = false;
+        # Synchronize pulumi filesystem state between gathering-hub and yukomo.
+        settings = {
+          devices."MBP-Robin" = {
+            id = "MABD5SD-PZT6Z72-U45H24C-DMMSBDS-EQ3A7FH-TYAHQ5M-UVMAQ4R-BUTC3QV";
+          };
+          folders."pulumi-state" = {
+            id = "pulumi-state";
+            label = "Pulumi State (.dotfiles)";
+            path = "${userConfigDir}/home-manager/pulumi/state";
+            devices = [ "MBP-Robin" ];
+          };
+        };
+      };
+
       networking = {
         hostId = "1fbbe0b5"; # Randomly generated during install
         hostName = hostname;
@@ -231,9 +258,12 @@ rec {
         swaylock
         wireguard-tools
         stremio-linux-shell
+        obsidian
       ];
       environment.sessionVariables = {
         NIXOS_OZONE_WL = "1"; # Relevant for Electron/Chromium apps
+        # So I can refer to this from the .Void project.
+        OBSIDIAN_PERSONAL_VAULT = "${base-home-dir}/${username}/Obsidian/personal-vault";
       };
 
       nixpkgs.pkgs = pkgs;

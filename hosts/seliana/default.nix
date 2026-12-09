@@ -179,6 +179,7 @@ rec {
           user = "greeter";
         };
       };
+      services.openssh.enable = true;
 
       services.syncthing = {
         enable = true;

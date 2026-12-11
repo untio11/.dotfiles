@@ -77,6 +77,7 @@ rec {
       description = "Robin Kneepkens";
       ignoreShellProgramCheck = true; # Home Manager takes care of this.
     };
+    ids.gids.nixbld = 30000; # Because I have an older, manual Nix install that uses this range of IDs.
     system = {
       primaryUser = username;
       stateVersion = 6;
@@ -90,7 +91,32 @@ rec {
     # Setting this make Nix Darwin ignore all other options inside nixpkgs.
     # Just inherit the version of pkgs we configure via home-manager.
     nixpkgs.pkgs = pkgs;
-    nix.enable = false; # Home manager takes care of this.
+    nix = {
+      # package = pkgs.nix; # Use the Nix version as pinned by the home-manager flake.
+      nixPath = [ "nixpkgs=${nixpkgs}" ];
+      gc = {
+        # Automatically run garbage collection every month.
+        automatic = true;
+        interval = [
+          {
+            Day = 1; # 1st of every month
+            Hour = 3; # 03:15
+            Minute = 15;
+          }
+        ];
+      };
+      settings = {
+        sandbox = true;
+        max-jobs = "auto"; # Set the maximum allowed number of parallel builders equal to #cores on host machine.
+        fallback = true; # Automatically fall back to locally building if binary substitution fails.
+        trusted-users = [ username ]; # So devenv can manage cachix cache for me.
+        experimental-features = [
+          "nix-command" # Enable new-style nix (nix <subcommand> instead of nix-subcommand). Necessary for flakes.
+          "flakes" # The MVP
+          "auto-allocate-uids" # So builds stop giving warnings?
+        ];
+      };
+    };
 
     environment.systemPackages = with pkgs; [
       jujutsu

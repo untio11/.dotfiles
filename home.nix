@@ -43,27 +43,6 @@ in
     stateVersion = "23.05";
   };
 
-  nix = {
-    # package = pkgs.nix; # Use the Nix version as pinned by the home-manager flake.
-    nixPath = [ "nixpkgs=${inputs.nixpkgs}" ];
-    gc = {
-      # Automatically run garbage collection every month.
-      automatic = true;
-      dates = "monthly";
-    };
-    settings = {
-      sandbox = true;
-      max-jobs = "auto"; # Set the maximum allowed number of parallel builders equal to #cores on host machine.
-      fallback = true; # Automatically fall back to locally building if binary substitution fails.
-      trusted-users = [ profile.username ]; # So devenv can manage cachix cache for me.
-      experimental-features = [
-        "nix-command" # Enable new-style nix (nix <subcommand> instead of nix-subcommand). Necessary for flakes.
-        "flakes" # The MVP
-        "auto-allocate-uids" # So builds stop giving warnings?
-      ];
-    };
-  };
-
   imports = [
     # Include the profile specific config. Introduces `config.profile` with some extra properties.
     profile.cfg

@@ -60,26 +60,31 @@
       seliana = import ./hosts/seliana { inherit nixpkgs overlays; };
     in
     {
-      # Work macbook. Home manager.
-      # Bootstrap: nix --extra-experimental-features "nix-command flakes" run home-manager/master -- switch --flake .#robin.kneepkens
-      # home-manager switch --flake .#robin.kneepkens
-      homeConfigurations."${yukomo.username}@${yukomo.hostname}" =
-        home-manager.lib.homeManagerConfiguration
-          {
-            pkgs = yukomo.pkgs;
-            modules = [ ./home.nix ];
-            extraSpecialArgs = {
-              inherit inputs;
-              profile = yukomo;
-            };
-          };
       # Work macbook. Nix Darwin.
       # Bootstrap: sudo nix --extra-experimental-features "nix-command flakes" run nix-darwin/master#darwin-rebuild -- switch --flake .#Yukomo
       # Normal: sudo darwin-rebuild switch --flake .#Yukomo
       darwinConfigurations.${yukomo.hostname} = nix-darwin.lib.darwinSystem {
+        system = yukomo.system;
+        specialArgs = {
+          profile = yukomo;
+        };
         modules = [
           yukomo.nix-darwin-configuration
           inputs.sops-nix.darwinModules.sops
+          {
+            nix.registry.nixpkgs.flake = nixpkgs;
+            nix.nixPath = [ "nixpkgs=${nixpkgs}" ];
+          }
+          home-manager.darwinModules.home-manager
+          {
+            home-manager.useGlobalPkgs = true;
+            home-manager.useUserPackages = true;
+            home-manager.extraSpecialArgs = {
+              inherit inputs;
+              profile = yukomo;
+            };
+            home-manager.users.${yukomo.username} = ./home.nix;
+          }
         ];
       };
       # Home desktop wsl. Home manager.
@@ -104,18 +109,6 @@
             extraSpecialArgs = {
               inherit inputs;
               profile = gathering-hub;
-            };
-          };
-      # Desktop. Home manager config.
-      # nix run home-manager/master -- switch --flake .#untio11@Seliana
-      homeConfigurations."${seliana.username}@${seliana.hostname}" =
-        home-manager.lib.homeManagerConfiguration
-          {
-            pkgs = seliana.pkgs;
-            modules = [ ./home.nix ];
-            extraSpecialArgs = {
-              inherit inputs;
-              profile = seliana;
             };
           };
       # Home desktop wsl. NixOS config.
@@ -164,12 +157,12 @@
           {
             home-manager.useGlobalPkgs = true;
             home-manager.useUserPackages = true;
+            home-manager.users.${seliana.username} = ./home.nix;
+            home-manager.sharedModules = [ inputs.zen-browser.homeModules.beta ];
             home-manager.extraSpecialArgs = {
               inherit inputs;
               profile = seliana;
             };
-            home-manager.users.${seliana.username} = ./home.nix;
-            home-manager.sharedModules = [ inputs.zen-browser.homeModules.beta ];
           }
         ];
       };

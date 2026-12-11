@@ -10,11 +10,10 @@ let
   pre-cfg = pkgs: {
     #    󰗮   󱒄 󱖳 󰨑
     profile.prompt = "";
-    # TODO:
-    # home.sessionVariables = {
-    #   # So I can use `sudo sops edit` from gathering hub.
-    #   SOPS_AGE_KEY_CMD = "sudo ${pkgs.ssh-to-age}/bin/ssh-to-age -private-key -i /etc/ssh/ssh_host_ed25519_key";
-    # };
+    home.sessionVariables = {
+      # So I can use `sudo sops edit` from Seliana.
+      SOPS_AGE_KEY_CMD = "sudo ${pkgs.ssh-to-age}/bin/ssh-to-age -private-key -i /etc/ssh/ssh_host_ed25519_key";
+    };
     programs.git.settings = {
       user.email = "robin.kneepkens@hotmail.com";
       credential = {
@@ -59,9 +58,8 @@ rec {
       sops = {
         defaultSopsFile = ../../secrets/secrets.yaml;
         defaultSopsFormat = "yaml";
-
-        # TODO: Host secrets
-        # age.sshKeyPaths = [ "/etc/ssh/ssh_host_ed25519_key" ];
+        age.sshKeyPaths = [ "/etc/ssh/ssh_host_ed25519_key" ];
+        # TODO: Update password
         # secrets."untio11_gathering_hub_password_hash".neededForUsers = true;
       };
 
@@ -218,7 +216,7 @@ rec {
           checkReversePath = "loose";
         };
         wg-quick.interfaces.AsteraGate = {
-          configFile = "/etc/wireguard/AsteraGate.conf";
+          configFile = "/etc/wireguard/AsteraGate.conf"; # Manually exported from Unifi and placed here.
           autostart = true; # set false if this machine also visits your apartment LAN
         };
       };
@@ -241,7 +239,17 @@ rec {
             "flakes"
           ];
           trusted-users = [ username ];
-          # TODO: garbage cleaning
+          gc = {
+            # Automatically run garbage collection every month.
+            automatic = true;
+            interval = [
+              {
+                Day = 1; # 1st of every month
+                Hour = 3; # 03:15
+                Minute = 15;
+              }
+            ];
+          };
         };
       };
       environment.systemPackages = with pkgs; [

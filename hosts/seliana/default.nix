@@ -47,6 +47,7 @@ rec {
   nixos-configuration =
     {
       lib,
+      config,
       ...
     }:
     {
@@ -58,9 +59,8 @@ rec {
       sops = {
         defaultSopsFile = ../../secrets/secrets.yaml;
         defaultSopsFormat = "yaml";
-        age.sshKeyPaths = [ "/etc/ssh/ssh_host_ed25519_key" ];
-        # TODO: Update password
-        # secrets."untio11_gathering_hub_password_hash".neededForUsers = true;
+        age.sshKeyPaths = [ "/persist/etc/ssh/ssh_host_ed25519_key" ];
+        secrets."untio11_seliana_password_hash".neededForUsers = true;
       };
 
       programs.niri.enable = true;
@@ -274,13 +274,12 @@ rec {
         zsh.enable = true;
       };
 
+      users.mutableUsers = false;
       users.users = {
         # untio11
         "${username}" = {
           isNormalUser = true;
-          # TODO: password via sops
-          # hashedPasswordFile = config.sops.secrets."untio11_gathering_hub_password_hash".path;
-          initialPassword = "temp";
+          hashedPasswordFile = config.sops.secrets."untio11_seliana_password_hash".path;
           description = "Robin Kneepkens";
           extraGroups = [
             "networkmanager"

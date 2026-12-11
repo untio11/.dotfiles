@@ -239,17 +239,11 @@ rec {
             "flakes"
           ];
           trusted-users = [ username ];
-          gc = {
-            # Automatically run garbage collection every month.
-            automatic = true;
-            interval = [
-              {
-                Day = 1; # 1st of every month
-                Hour = 3; # 03:15
-                Minute = 15;
-              }
-            ];
-          };
+        };
+        gc = {
+          # Automatically run garbage collection every month.
+          automatic = true;
+          dates = "monthly";
         };
       };
       environment.systemPackages = with pkgs; [

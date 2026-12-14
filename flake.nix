@@ -56,6 +56,7 @@
         inherit nixpkgs overlays;
       };
       yukomo = import ./hosts/yukomo.nix { inherit nixpkgs overlays; };
+      yukomo-egg = import ./hosts/yukomo-egg.nix { inherit nixpkgs overlays; };
       gathering-hub = import ./hosts/gathering-hub.nix { inherit nixpkgs overlays; };
       seliana = import ./hosts/seliana { inherit nixpkgs overlays; };
     in
@@ -84,6 +85,26 @@
               profile = yukomo;
             };
             home-manager.users.${yukomo.username} = ./home.nix;
+          }
+        ];
+      };
+      darwinConfigurations.${yukomo-egg.hostname} = nix-darwin.lib.darwinSystem {
+        system = yukomo-egg.system;
+        specialArgs = {
+          profile = yukomo-egg;
+        };
+        modules = [
+          yukomo-egg.nix-darwin-configuration
+          inputs.sops-nix.darwinModules.sops
+          home-manager.darwinModules.home-manager
+          {
+            home-manager.useGlobalPkgs = true;
+            home-manager.useUserPackages = true;
+            home-manager.extraSpecialArgs = {
+              inherit inputs;
+              profile = yukomo-egg;
+            };
+            home-manager.users.${yukomo-egg.username} = ./home.nix;
           }
         ];
       };

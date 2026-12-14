@@ -33,6 +33,14 @@ let
 
           ## Include some stuff managed by homebrew 😒
           eval "$(/opt/homebrew/bin/brew shellenv)"
+
+          ## Run agy-personal vm as detached process.
+          agy-personal() {
+            nohup tart run \
+              --dir=personal:~/Development/personal \
+              --dir=Obsidian:$OBSIDIAN_PERSONAL_VAULT \
+              antigravity-personal >/dev/null 2>&1 &!
+          }
         '';
         dirHashes.void = "$HOME/Development/personal/.Void";
       };

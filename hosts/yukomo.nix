@@ -171,9 +171,18 @@ rec {
         "pulumi" # TODO: Uninstall when usr flake merges pulumi-bin fix.
         "duti" # Open markdown in chrome: `duti -s com.google.Chrome md`
         "direnv" # So it's available in Antigravity
+        "tart"
       ];
       taps = [
-        "pulumi/tap" # TODO: Probably also remove this when I remove global pulumi.
+        {
+          # TODO: Probably also remove this when I remove global pulumi.
+          name = "pulumi/tap";
+          trusted = true;
+        }
+        {
+          name = "openai/tools";
+          trusted = true;
+        }
       ];
     };
 

@@ -202,6 +202,20 @@ rec {
 
     time.timeZone = "Europe/Amsterdam";
 
+    # Verhoog de TCP listen-backlog van macOS's default (128) naar de Linux-default (4096),
+    # zodat lokale proxies (zoals nx-remotecache-gcs bij Nx 23's bulk remote-cache lookups)
+    # geen ECONNRESET teruggeven op grote bursts (>128 gelijktijdige connecties).
+    launchd.daemons.sysctl-somaxconn = {
+      serviceConfig = {
+        ProgramArguments = [
+          "/usr/sbin/sysctl"
+          "-w"
+          "kern.ipc.somaxconn=4096"
+        ];
+        RunAtLoad = true;
+      };
+    };
+
     # TODO: Migrate current system settings that I once manually set before Nix-darwin.
     # For migrating other system settings, consider `system.defaults.CustomUserPreferences`.
     # Inspecting current system settings: `defaults <domain>`

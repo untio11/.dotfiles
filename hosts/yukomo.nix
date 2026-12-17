@@ -71,6 +71,7 @@ let
       watchman # For jujutsu in nixpkgs repo
       nmap
       nodejs_24
+      chez # Scheme interpreter for SICP (book)
     ];
   };
 in

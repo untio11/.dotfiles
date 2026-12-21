@@ -72,6 +72,7 @@ let
       nmap
       nodejs_24
       chez # Scheme interpreter for SICP (book)
+      p7zip
     ];
   };
 in

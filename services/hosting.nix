@@ -83,6 +83,14 @@ in
       environmentFile = config.sops.templates."acme-mijnhost.env".path;
       group = "nginx"; # Give nginx permission to read the certificate.
       dnsResolver = "1.1.1.1:53"; # Resolve via Cloudflare
+      # Wait 60s for mijn.host's nameservers to sync globally before LE validates.
+      # Setting dnsRecursivePropagationCheck = true omits --dns.propagation.disable-rns,
+      # which lego v5 treats as mutually exclusive with --dns.propagation.wait.
+      dnsRecursivePropagationCheck = true;
+      extraLegoFlags = [
+        "--dns.propagation.wait"
+        "60s"
+      ];
     };
   };
 

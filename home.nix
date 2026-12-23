@@ -58,7 +58,6 @@ in
     ./programs/helix.nix
     ./programs/zsh/zsh.nix
     ./programs/ov.nix
-    ./util/hswitch.nix
     # ./programs/ghostty.nix # Broken on macOS
   ];
 
@@ -66,6 +65,4 @@ in
   colorScheme = import ./global/colorschemes/default-terminal.nix;
   # Enable Home Manager to install user fonts. Added in `home.packages`.
   fonts.fontconfig.enable = true;
-  # Let Home Manager install and manage itself.
-  programs.home-manager.enable = true;
 }

@@ -37,7 +37,6 @@ let
   };
 in
 rec {
-  # This should be a home manager module.
   system = "x86_64-linux";
   pkgs = import nixpkgs { inherit system overlays; };
   inherit
@@ -56,12 +55,19 @@ rec {
       startMenuLaunchers = true;
     };
 
-    nix.settings = {
-      experimental-features = [
-        "nix-command"
-        "flakes"
-      ];
-      trusted-users = [ username ];
+    nix = {
+      settings = {
+        experimental-features = [
+          "nix-command"
+          "flakes"
+        ];
+        trusted-users = [ username ];
+      };
+      gc = {
+        # Automatically run garbage collection every month.
+        automatic = true;
+        dates = "monthly";
+      };
     };
 
     environment.systemPackages = with pkgs; [
@@ -75,10 +81,6 @@ rec {
     programs = {
       nix-ld.enable = true;
       zsh.enable = true;
-      direnv = {
-        enable = true;
-        enableZshIntegration = true;
-      };
     };
 
     time.timeZone = "Europe/Amsterdam";

@@ -6,6 +6,8 @@
 }:
 let
   hm = "${config.xdg.configHome}/home-manager";
+  configAttr =
+    if pkgs.stdenv.hostPlatform.isDarwin then "darwinConfigurations" else "nixosConfigurations";
 in
 {
   programs.helix = {
@@ -66,7 +68,7 @@ in
           command = "${pkgs.nixd}/bin/nixd";
           config.nixd = {
             nixpkgs.expr = "import (builtins.getFlake \"${hm}\").inputs.nixpkgs { }";
-            options.home-manager.expr = "(builtins.getFlake \"${hm}\").homeConfigurations.\"${profile.username}@${profile.hostname}\".options";
+            options.home-manager.expr = "(builtins.getFlake \"${hm}\").${configAttr}.\"${profile.hostname}\".options.home-manager.users.type.getSubOptions []";
           };
         };
       };

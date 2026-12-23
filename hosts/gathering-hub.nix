@@ -182,6 +182,11 @@ rec {
           ];
           trusted-users = [ username ];
         };
+        gc = {
+          # Automatically run garbage collection every month.
+          automatic = true;
+          dates = "monthly";
+        };
       };
       environment.systemPackages = with pkgs; [
         git

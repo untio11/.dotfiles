@@ -20,7 +20,6 @@
 
     shellAliases = {
       ls = lib.mkForce "lsd";
-      hm = "home-manager";
       la = lib.mkForce "lsd -a --group-dirs first"; # lsd provides `la` as alias, but I want this definition
       lla = lib.mkForce "lsd -la --group-dirs first";
       lt = lib.mkForce "lsd --tree --group-dirs last --no-symlink";

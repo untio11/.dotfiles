@@ -179,22 +179,6 @@
         "type": "github"
       }
     },
-    "revolver": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1601473992,
-        "narHash": "sha256-2onqjtPIsgiEJj00oP5xXGkPZGQpGPVwcBOhmicqKcs=",
-        "owner": "molovo",
-        "repo": "revolver",
-        "rev": "6424e6cb14da38dc5d7760573eb6ecb2438e9661",
-        "type": "github"
-      },
-      "original": {
-        "owner": "molovo",
-        "repo": "revolver",
-        "type": "github"
-      }
-    },
     "root": {
       "inputs": {
         "disko": "disko",
@@ -204,7 +188,6 @@
         "nixos-wsl": "nixos-wsl",
         "nixpkgs": "nixpkgs",
         "preservation": "preservation",
-        "revolver": "revolver",
         "sops-nix": "sops-nix",
         "zen-browser": "zen-browser"
       }

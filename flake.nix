@@ -19,11 +19,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     nix-colors.url = "github:misterio77/nix-colors";
-    revolver = {
-      # For animated spinner in hswitch command.
-      url = "github:molovo/revolver";
-      flake = false;
-    };
     # Manage secrets with sops
     sops-nix = {
       url = "github:Mic92/sops-nix";
@@ -108,38 +103,31 @@
           }
         ];
       };
-      # Home desktop wsl. Home manager.
-      # Bootstrap: nix --extra-experimental-features "nix-command flakes" run home-manager/master -- switch --flake .#untio11@pokke-village
-      homeConfigurations."${pokke-village.username}@${pokke-village.hostname}" =
-        home-manager.lib.homeManagerConfiguration
-          {
-            pkgs = pokke-village.pkgs;
-            modules = [ ./home.nix ];
-            extraSpecialArgs = {
-              inherit inputs;
-              profile = pokke-village;
-            };
-          };
-      # Home server. Home manager config.
-      # nix run home-manager/master -- switch --flake .#untio11@gathering-hub
-      homeConfigurations."${gathering-hub.username}@${gathering-hub.hostname}" =
-        home-manager.lib.homeManagerConfiguration
-          {
-            pkgs = gathering-hub.pkgs;
-            modules = [ ./home.nix ];
-            extraSpecialArgs = {
-              inherit inputs;
-              profile = gathering-hub;
-            };
-          };
       # Home desktop wsl. NixOS config.
       # Normal: sudo nixos-rebuild switch --flake .#pokke-village
       nixosConfigurations.${pokke-village.hostname} = nixpkgs.lib.nixosSystem {
         system = pokke-village.system;
+        specialArgs = {
+          profile = pokke-village;
+        };
         modules = [
-          { nix.registry.nixpkgs.flake = nixpkgs; }
+          {
+            nix.registry.nixpkgs.flake = nixpkgs;
+            nix.nixPath = [ "nixpkgs=${nixpkgs}" ];
+          }
           inputs.nixos-wsl.nixosModules.wsl
           pokke-village.nixos-configuration
+          home-manager.nixosModules.home-manager
+          {
+            home-manager.useGlobalPkgs = true;
+            home-manager.useUserPackages = true;
+            home-manager.backupFileExtension = "backup"; # Avoid clobber errors when replacing standalone HM files
+            home-manager.users.${pokke-village.username} = ./home.nix;
+            home-manager.extraSpecialArgs = {
+              inherit inputs;
+              profile = pokke-village;
+            };
+          }
         ];
       };
       # Home server. NixOS config.
@@ -156,6 +144,17 @@
           }
           gathering-hub.nixos-configuration
           inputs.sops-nix.nixosModules.sops
+          home-manager.nixosModules.home-manager
+          {
+            home-manager.useGlobalPkgs = true;
+            home-manager.useUserPackages = true;
+            home-manager.backupFileExtension = "backup"; # Avoid clobber errors when replacing standalone HM files
+            home-manager.users.${gathering-hub.username} = ./home.nix;
+            home-manager.extraSpecialArgs = {
+              inherit inputs;
+              profile = gathering-hub;
+            };
+          }
         ];
       };
       # Desktop. NixOS config.

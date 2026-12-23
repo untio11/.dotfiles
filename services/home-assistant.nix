@@ -69,7 +69,10 @@
       "dnsip" # Track public ip via `gate.furahiya.nexus`
       "buienradar"
     ];
-    customComponents = [ (import ../hass/custom_components/local-tuya.nix { inherit pkgs; }) ];
+    customComponents = [
+      (import ../hass/custom_components/local-tuya.nix { inherit pkgs; })
+      (import ../hass/custom_components/haier-hon.nix { inherit pkgs; })
+    ];
     config = {
       homeassistant = {
         name = "Astera";
